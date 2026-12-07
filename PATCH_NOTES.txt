@@ -1,0 +1,25 @@
+SHAHZAD-MD command patch notes
+
+Changed:
+- Reworked .play to use the already-declared @distube/ytdl-core package, select an audio-only MP4/M4A format, buffer safely, enforce a 15-minute / 16 MB guard, and log actionable errors.
+- Reworked .vv to normalize WhatsApp message wrappers, locate quoted image/video messages, download the correct media type, enforce upload-size guards, and show the underlying error.
+- Set Heroku Node.js runtime to 22.x in package.json.
+
+Not changed:
+- config.js and MongoDB connection string are preserved exactly as supplied in the uploaded source.
+- Existing session and other bot command files are preserved.
+
+Important limitations:
+- No software patch can guarantee YouTube extraction forever. YouTube can block cloud-host IPs or require verification / PO Tokens; when that happens .play will return a logged error rather than silently claim success.
+- .vv cannot recover expired/deleted WhatsApp media or media not delivered to the linked device. Very large media may exceed WhatsApp upload limits.
+- This archive has syntax/static checks only. A live Heroku + WhatsApp + YouTube test requires your Heroku app and WhatsApp session.
+
+Deploy:
+1. Extract this ZIP and push the project contents to the same GitHub branch connected to Heroku.
+2. Deploy/restart the Heroku app.
+3. Check `heroku logs --tail --app YOUR_APP_NAME` after testing .play and .vv.
+
+- Added an automatic Internet Archive fallback for .play/.song in index.js.
+- Fallback only downloads audio when item metadata explicitly declares CC BY, CC BY-SA, CC BY-ND, CC0, or a public-domain mark licence.
+- If no eligible audio is found, the bot reports failure rather than using an unverified source.
+- config.js and MongoDB settings were not modified.
